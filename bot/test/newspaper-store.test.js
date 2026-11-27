@@ -7,7 +7,7 @@ const {
   createNewspaperStore,
   getSharedNewspaperStore,
 } = require("../newspaper-store");
-const { createNewspaperTextProvider } = require("../Commands/قصف");
+const { createNewspaperTextProvider } = require("../Commands/ركوب");
 const {
   createNewspaperCommand,
 } = require("../Commands/تغير جريدة");

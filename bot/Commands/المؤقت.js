@@ -10,7 +10,7 @@ const MENU = [
   HEADER,
   "",
   "╭━━━「 المؤقت 」━━━╮",
-  "1 — تغير وقت قصف",
+  "1 — تغير وقت ركوب",
   "2 — تغير وقت ماهوراغا",
   "╰━━━━━━━━━━━━━━━━━━━━━━╯",
   "",
@@ -116,7 +116,7 @@ module.exports = {
           await sendPrompt(
             api,
             session,
-            `${HEADER}\n\n⏱️ وقت قصف الحالي: ${formatDelay(current)}\nاكتب الوقت الجديد.\nمثال: 2ق (دقيقتين) أو 30 ث (ثلاثين ثانية).\n\n↩️ رد على هذه الرسالة بالوقت المطلوب.`,
+            `${HEADER}\n\n⏱️ وقت ركوب الحالي: ${formatDelay(current)}\nاكتب الوقت الجديد.\nمثال: 2ق (دقيقتين) أو 30 ث (ثلاثين ثانية).\n\n↩️ رد على هذه الرسالة بالوقت المطلوب.`,
           );
           return true;
         }
@@ -140,7 +140,7 @@ module.exports = {
 
       if (session.phase === "qasf-input" || session.phase === "mahoraga-input") {
         const storeKey = session.phase === "qasf-input" ? "qasf" : "mahoraga";
-        const label = session.phase === "qasf-input" ? "قصف" : "ماهوراغا";
+        const label = session.phase === "qasf-input" ? "ركوب" : "ماهوراغا";
         const ms = parseTimeInput(body);
         if (ms === null) {
           await sendPrompt(

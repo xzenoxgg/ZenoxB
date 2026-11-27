@@ -1,4 +1,4 @@
-const qasf = require('./قصف');
+const qasf = require('./ركوب');
 const timingStore = require('../timing-store');
 
 const activeGroups = new Map();

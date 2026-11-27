@@ -22,7 +22,7 @@ function createHarness(groups = [], { useDefaultGroups = false } = {}) {
   const commands = new Map([
     ["أوامر", { getCommandsMessage: () => "HELP COMMANDS" }],
     ...[
-      "قصف",
+      "ركوب",
       "ماهوراغا",
       "كاتش",
       "حذف كاتش",

@@ -5,9 +5,9 @@ const SESSION_TTL_MS = 10 * 60 * 1000;
 
 const REMOTE_ACTIONS = [
   {
-    title: "قصف — تشغيل",
-    moduleName: "قصف",
-    body: "قصف",
+    title: "ركوب — تشغيل",
+    moduleName: "ركوب",
+    body: "ركوب",
   },
   {
     title: "ماهوراغا — تشغيل",
@@ -57,9 +57,9 @@ const REMOTE_ACTIONS = [
     awaitImage: true,
   },
   {
-    title: "قصف ايقاف — إيقاف الرسائل المتتابعة",
-    moduleName: "قصف",
-    body: "قصف ايقاف",
+    title: "ركوب ايقاف — إيقاف الرسائل المتتابعة",
+    moduleName: "ركوب",
+    body: "ركوب ايقاف",
   },
   {
     title: "ماهوراغا ايقاف — إيقاف إرسال الجريدة",

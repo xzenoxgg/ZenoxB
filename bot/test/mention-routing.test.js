@@ -5,7 +5,7 @@ const { createCommandContext } = require("../main");
 
 const silentLog = { error() {}, warn() {}, info() {} };
 
-const SPY_COMMANDS = ["قصف", "زينوكس", "كاتش", "تثبيت"];
+const SPY_COMMANDS = ["ركوب", "زينوكس", "كاتش", "تثبيت"];
 
 function fakeStore(records) {
   return {
@@ -107,7 +107,7 @@ function makeRoute(engine) {
   };
 }
 
-test("real Messenger format '@Zed قصف' with real mention — only mentioned bot executes, body arrives as 'قصف'", async () => {
+test("real Messenger format '@Zed ركوب' with real mention — only mentioned bot executes, body arrives as 'ركوب'", async () => {
   const delivered = [];
   const executed = [];
   const sentMessages = [];
@@ -127,7 +127,7 @@ test("real Messenger format '@Zed قصف' with real mention — only mentioned b
     type: "message",
     threadID: "grp1",
     messageID: "m2",
-    body: "@Zed قصف",
+    body: "@Zed ركوب",
     senderID: "100078389536244",
     mentions: { "100": "@Zed" },
   };
@@ -136,8 +136,8 @@ test("real Messenger format '@Zed قصف' with real mention — only mentioned b
 
   assert.equal(executed.length, 1, "exactly one command execution");
   assert.equal(executed[0].botId, "100");
-  assert.equal(executed[0].name, "قصف");
-  assert.equal(executed[0].body, "قصف");
+  assert.equal(executed[0].name, "ركوب");
+  assert.equal(executed[0].body, "ركوب");
 
   const bot200Messages = sentMessages.filter((m) => m.botId === "200");
   assert.equal(bot200Messages.length, 0, "bot 200 must not send any reply");
@@ -161,7 +161,7 @@ test("mention routing is generic: 4 different commands with real @ mentions exec
   await settle();
 
   const cases = [
-    { messageID: "c1", body: "@Zed قصف", mentions: { "100": "@Zed" }, expectedName: "قصف", expectedBody: "قصف" },
+    { messageID: "c1", body: "@Zed ركوب", mentions: { "100": "@Zed" }, expectedName: "ركوب", expectedBody: "ركوب" },
     { messageID: "c2", body: "@Zed زينوكس", mentions: { "100": "@Zed" }, expectedName: "زينوكس", expectedBody: "زينوكس" },
     { messageID: "c3", body: "@Zed كاتش 12345", mentions: { "100": "@Zed" }, expectedName: "كاتش", expectedBody: "كاتش 12345" },
     { messageID: "c4", body: "@Zed تثبيت", mentions: { "100": "@Zed" }, expectedName: "تثبيت", expectedBody: "تثبيت" },
@@ -212,7 +212,7 @@ test("real @ mention targeting bot 200 — only bot 200 executes, bot 100 silent
     type: "message",
     threadID: "grp1",
     messageID: "m3",
-    body: "@Zed قصف",
+    body: "@Zed ركوب",
     senderID: "100078389536244",
     mentions: { "200": "@Zed" },
   });
@@ -220,8 +220,8 @@ test("real @ mention targeting bot 200 — only bot 200 executes, bot 100 silent
 
   assert.equal(executed.length, 1);
   assert.equal(executed[0].botId, "200");
-  assert.equal(executed[0].name, "قصف");
-  assert.equal(executed[0].body, "قصف");
+  assert.equal(executed[0].name, "ركوب");
+  assert.equal(executed[0].body, "ركوب");
   assert.equal(sentMessages.filter((m) => m.botId === "100").length, 0, "bot 100 must not reply");
 });
 
@@ -246,14 +246,14 @@ test("command without mention still reaches all bots (collective behavior preser
     type: "message",
     threadID: "grp1",
     messageID: "m1",
-    body: "قصف",
+    body: "ركوب",
     senderID: "100078389536244",
   });
   await settle(300);
 
-  assert.equal(executed.length, 2, "both bots execute قصف");
+  assert.equal(executed.length, 2, "both bots execute ركوب");
   assert.deepEqual(executed.map((e) => e.botId).sort(), ["100", "200"]);
-  assert.ok(executed.every((e) => e.body === "قصف"));
+  assert.ok(executed.every((e) => e.body === "ركوب"));
 
   deliverToAll(listeners, {
     type: "message",
@@ -278,16 +278,16 @@ test("mention tag without @ ('Zed') in body with '@Zed' prefix also strips clean
   });
 
   const cleaned = engine.stripMentionFromEvent(
-    { body: "@Zed قصف", mentions: { "100": "Zed" } },
+    { body: "@Zed ركوب", mentions: { "100": "Zed" } },
     "100",
   );
-  assert.equal(cleaned.body, "قصف");
+  assert.equal(cleaned.body, "ركوب");
 
   const cleaned2 = engine.stripMentionFromEvent(
-    { body: "@Zed قصف", mentions: { "100": "@Zed" } },
+    { body: "@Zed ركوب", mentions: { "100": "@Zed" } },
     "100",
   );
-  assert.equal(cleaned2.body, "قصف");
+  assert.equal(cleaned2.body, "ركوب");
 
   const cleaned3 = engine.stripMentionFromEvent(
     { body: "@Zed كاتش 55", mentions: { "fbid:100": "@Zed" } },
@@ -317,7 +317,7 @@ test("mentioning a non-bot user does not block all bots — all execute", async 
     type: "message",
     threadID: "grp1",
     messageID: "m7",
-    body: "@user قصف",
+    body: "@user ركوب",
     senderID: "100078389536244",
     mentions: { "999": "@user" },
   });
@@ -346,14 +346,14 @@ test("invalid mention (text-only @name without real mention data) does not block
     type: "message",
     threadID: "grp1",
     messageID: "m5",
-    body: "@Zed قصف",
+    body: "@Zed ركوب",
     senderID: "100078389536244",
     mentions: {},
   });
   await settle(300);
 
   assert.equal(received.length, 2, "both bots should receive text-only @name messages");
-  assert.ok(received.every((entry) => entry.body === "@Zed قصف"));
+  assert.ok(received.every((entry) => entry.body === "@Zed ركوب"));
 });
 
 test("mention with fbid: prefix normalizes correctly — only mentioned bot executes", async () => {
@@ -377,7 +377,7 @@ test("mention with fbid: prefix normalizes correctly — only mentioned bot exec
     type: "message",
     threadID: "grp1",
     messageID: "m6",
-    body: "@Zed قصف",
+    body: "@Zed ركوب",
     senderID: "100078389536244",
     mentions: { "fbid:100": "@Zed" },
   });
@@ -424,7 +424,7 @@ test("disconnected mentioned bot still recognized — other bots do not execute 
   bot100Entry.account.status = "reconnecting";
 
   const event = {
-    body: "@Zed قصف",
+    body: "@Zed ركوب",
     mentions: { "100": "@Zed" },
   };
 
@@ -472,7 +472,7 @@ test("isMentioned handles fbid: prefix and plain IDs symmetrically", () => {
   assert.equal(engine.isMentioned(null, "123"), false);
 });
 
-test("ID-prefix routing: '100 قصف' — only bot 100 executes, bot 200 silent", async () => {
+test("ID-prefix routing: '100 ركوب' — only bot 100 executes, bot 200 silent", async () => {
   const executed = [];
   const sentMessages = [];
   const { engine, listeners } = setupEngine(
@@ -491,15 +491,15 @@ test("ID-prefix routing: '100 قصف' — only bot 100 executes, bot 200 silent"
     type: "message",
     threadID: "grp1",
     messageID: "id1",
-    body: "100 قصف",
+    body: "100 ركوب",
     senderID: "100078389536244",
   });
   await settle(300);
 
   assert.equal(executed.length, 1, "only bot 100 should execute");
   assert.equal(executed[0].botId, "100");
-  assert.equal(executed[0].name, "قصف");
-  assert.equal(executed[0].body, "قصف", "ID prefix must be stripped from body");
+  assert.equal(executed[0].name, "ركوب");
+  assert.equal(executed[0].body, "ركوب", "ID prefix must be stripped");
   assert.equal(sentMessages.filter((m) => m.botId === "200").length, 0, "bot 200 must not reply");
 });
 
@@ -583,7 +583,7 @@ test("ID-prefix routing: command without ID still reaches all bots", async () =>
     type: "message",
     threadID: "grp1",
     messageID: "id4",
-    body: "قصف",
+    body: "ركوب",
     senderID: "100078389536244",
   });
   await settle(300);
@@ -611,13 +611,13 @@ test("ID-prefix routing: unknown ID prefix does not block — all bots execute t
     type: "message",
     threadID: "grp1",
     messageID: "id5",
-    body: "99999 قصف",
+    body: "99999 ركوب",
     senderID: "100078389536244",
   });
   await settle(300);
 
   assert.equal(received.length, 2, "both bots should receive the message");
-  assert.ok(received.every((r) => r.body === "99999 قصف"), "body must be unchanged when ID is unknown");
+  assert.ok(received.every((r) => r.body === "99999 ركوب"), "body must be unchanged when ID is unknown");
 });
 
 test("ID-prefix routing: '100 كاتش 12345' — args preserved after ID strip", async () => {
@@ -659,7 +659,7 @@ test("parseIDPrefix returns null for plain command without ID", () => {
     loginFn: () => {},
   });
 
-  assert.equal(engine.parseIDPrefix({ body: "قصف" }, ["100", "200"]), null);
+  assert.equal(engine.parseIDPrefix({ body: "ركوب" }, ["100", "200"]), null);
   assert.equal(engine.parseIDPrefix({ body: "" }, ["100", "200"]), null);
   assert.equal(engine.parseIDPrefix(null, ["100", "200"]), null);
 });

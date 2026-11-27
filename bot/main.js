@@ -181,13 +181,13 @@ function createCommandContext() {
       return;
     }
 
-    if (body === "قصف" || body === "قصف ايقاف" || body === "قصف إيقاف") {
+    if (body === "ركوب" || body === "ركوب ايقاف" || body === "ركوب إيقاف") {
       if (!isAdmin(senderID)) return;
-      const cmd = commands.get("قصف");
+      const cmd = commands.get("ركوب");
       if (cmd)
         cmd
           .execute(api, event)
-          .catch((e) => console.error("[الأسطورة جان] خطأ في قصف:", e.message));
+          .catch((e) => console.error("[الأسطورة جان] خطأ في ركوب:", e.message));
       return;
     }
 
