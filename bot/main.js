@@ -101,14 +101,14 @@ function createCommandContext() {
       return;
     }
 
-    if (body === "حالة") {
+    if (body === "زينوكس") {
       if (!isAdmin(senderID)) return;
-      const cmd = commands.get("حالة");
+      const cmd = commands.get("زينوكس");
       if (cmd) {
         cmd
           .execute(api, event)
           .catch((e) =>
-            console.error("[الأسطورة جان] خطأ في أمر حالة:", e.message || e),
+            console.error("[الأسطورة جان] خطأ في أمر زينوكس:", e.message || e),
           );
       }
       return;

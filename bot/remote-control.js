@@ -90,9 +90,9 @@ const REMOTE_ACTIONS = [
     inputPrompt: "رد باسم المقطع الذي تريد البحث عنه وإرساله.",
   },
   {
-    title: "حالة — إرسال حالة البوت إلى الخاص",
-    moduleName: "حالة",
-    body: "حالة",
+    title: "زينوكس — إرسال حالة البوت إلى الخاص",
+    moduleName: "زينوكس",
+    body: "زينوكس",
     destination: "admin",
   },
   {

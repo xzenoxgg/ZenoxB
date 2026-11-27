@@ -5,7 +5,7 @@ const { createCommandContext } = require("../main");
 
 const silentLog = { error() {}, warn() {}, info() {} };
 
-const SPY_COMMANDS = ["قصف", "حالة", "كاتش", "تثبيت"];
+const SPY_COMMANDS = ["قصف", "زينوكس", "كاتش", "تثبيت"];
 
 function fakeStore(records) {
   return {
@@ -162,7 +162,7 @@ test("mention routing is generic: 4 different commands with real @ mentions exec
 
   const cases = [
     { messageID: "c1", body: "@Zed قصف", mentions: { "100": "@Zed" }, expectedName: "قصف", expectedBody: "قصف" },
-    { messageID: "c2", body: "@Zed حالة", mentions: { "100": "@Zed" }, expectedName: "حالة", expectedBody: "حالة" },
+    { messageID: "c2", body: "@Zed زينوكس", mentions: { "100": "@Zed" }, expectedName: "زينوكس", expectedBody: "زينوكس" },
     { messageID: "c3", body: "@Zed كاتش 12345", mentions: { "100": "@Zed" }, expectedName: "كاتش", expectedBody: "كاتش 12345" },
     { messageID: "c4", body: "@Zed تثبيت", mentions: { "100": "@Zed" }, expectedName: "تثبيت", expectedBody: "تثبيت" },
   ];

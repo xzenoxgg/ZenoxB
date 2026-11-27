@@ -31,7 +31,7 @@ function createHarness(groups = [], { useDefaultGroups = false } = {}) {
       "تثبيت",
       "رد",
       "يوت",
-      "حالة",
+      "زينوكس",
     ].map((name) => {
       const command = {
         async execute(_api, event) {
