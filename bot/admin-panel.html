@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEDHELLKING — لوحة إدارة الكوكيز</title>
+<link rel="stylesheet" href="/admin/cookies/style.css">
+</head>
+<body>
+<div class="crown"></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <span class="crownmark">♛</span>
+      <h1>ZEDHELLKING</h1>
+      <div class="sub">لوحة إدارة الكوكيز الملكية</div>
+    </div>
+    <form id="loginForm">
+      <div class="field">
+        <label>كلمة مرور اللوحة</label>
+        <input type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="current-password" required>
+      </div>
+      <button class="btn gold wide" type="submit">دخول اللوحة</button>
+      <div id="loginError" class="err"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashView" class="wrap hidden">
+  <header class="top">
+    <div>
+      <h1>ZEDHELLKING</h1>
+      <span class="tag">إدارة حسابات فيسبوك المتزامنة</span>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn sm" id="refreshBtn">تحديث</button>
+      <button class="btn sm ghost" id="logoutBtn">خروج</button>
+    </div>
+  </header>
+
+  <nav class="pages">
+    <a href="/admin/cookies" class="active">👥 الحسابات والإعدادات</a>
+    <a href="/admin/cookies/youtube">🎵 كوكيز يوتيوب</a>
+  </nav>
+
+  <section class="stats">
+    <div class="stat"><span class="ico">👥</span><div class="num" id="stTotal">0</div><div class="lbl">إجمالي الحسابات</div></div>
+    <div class="stat"><span class="ico">🟢</span><div class="num" id="stOnline">0</div><div class="lbl">متصلة الآن</div></div>
+    <div class="stat royal"><span class="ico">⏸️</span><div class="num" id="stStopped">0</div><div class="lbl">موقوفة</div></div>
+    <div class="stat"><span class="ico">✉️</span><div class="num" id="stMsgs">0</div><div class="lbl">رسائل مرصودة</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>👑 إعدادات البوت</h2>
+    <form id="settingsForm">
+      <div class="row">
+        <div class="field">
+          <label>معرّف الأدمن (يمكن وضع أكثر من معرّف مفصولة بفاصلة)</label>
+          <input type="text" id="setAdmins" dir="ltr" placeholder="100078389536244">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:2">
+          <label>كنية البوت</label>
+          <input type="text" id="setNickname" placeholder="⋯⌁⟖ 𝒁𝑬𝑫 ...">
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn gold" type="submit">حفظ الإعدادات</button>
+        <span id="setMsg" class="okmsg" style="min-height:0"></span>
+        <span id="setError" class="err" style="min-height:0"></span>
+      </div>
+      <div class="hint">الكلمة الجديدة تُستخدم عند تعيين كنية البوت في المجموعات. معرّف الأدمن يتحكم بمن يستطيع إرسال الأوامر.</div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>➕ إضافة حساب جديد</h2>
+    <form id="addForm">
+      <div class="row">
+        <div class="field">
+          <label>اسم الحساب</label>
+          <input type="text" id="addName" placeholder="مثال: الحساب الرئيسي" required maxlength="80">
+        </div>
+        <div class="field" style="flex:2">
+          <label>ملف الكوكيز (appState)</label>
+          <textarea id="addCookies" placeholder='[{"key":"c_user","value":"..."},{"key":"xs","value":"..."}]' required></textarea>
+          <div class="hint">الصق محتوى ملف الجلسة كاملاً. يُشفَّر قبل التخزين ولا يُعرض أبداً في الواجهة أو السجلات.</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn gold" type="submit">حفظ وتشغيل</button>
+        <span id="addMsg" class="okmsg" style="min-height:0"></span>
+        <span id="addError" class="err" style="min-height:0"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>👤 الحسابات</h2>
+    <div class="actionsbar">
+      <div class="field search" style="margin:0">
+        <input type="text" id="searchInput" placeholder="ابحث باسم الحساب...">
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th><th>الحالة</th><th>الرسائل</th><th>آخر حدث</th><th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="accountsBody"></tbody>
+      </table>
+      <div id="emptyRow" class="empty hidden">لا توجد حسابات بعد — أضف حسابك الأول من الأعلى.</div>
+    </div>
+  </section>
+</div>
+
+<!-- edit modal -->
+<div id="editModal" class="modal-back hidden">
+  <div class="modal">
+    <h3>تعديل الحساب</h3>
+    <form id="editForm">
+      <div class="field">
+        <label>الاسم</label>
+        <input type="text" id="editName" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label>كوكيز جديدة (اختياري)</label>
+        <textarea id="editCookies" placeholder="اتركها فارغة للإبقاء على الكوكيز الحالية"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn gold" type="submit">حفظ</button>
+        <button class="btn ghost" type="button" id="editCancel">إلغاء</button>
+      </div>
+      <div id="editError" class="err"></div>
+    </form>
+  </div>
+</div>
+
+<!-- delete confirm modal -->
+<div id="delModal" class="modal-back hidden">
+  <div class="modal">
+    <h3>تأكيد الحذف</h3>
+    <div class="confirm-text">هل أنت متأكد من حذف <b id="delName"></b> نهائياً؟ لا يمكن التراجع عن هذه العملية.</div>
+    <div class="modal-actions">
+      <button class="btn royal" id="delConfirm">نعم، احذف</button>
+      <button class="btn ghost" id="delCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var accounts = [];
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({"Content-Type":"application/json"}, opts.headers || {});
+    opts.credentials = "same-origin";
+    return fetch(path, opts).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        return { status: res.status, data: data };
+      });
+    });
+  }
+
+  function toast(msg, kind){
+    var el = document.createElement("div");
+    el.className = "toast " + (kind || "");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 3200);
+  }
+
+  function statusBadge(a){
+    var map = {
+      online:     ["b-online","متصل"],
+      connecting: ["b-connecting","جاري الاتصال"],
+      reconnecting:["b-connecting","إعادة محاولة"],
+      needs_attention:["b-error","يحتاج تدخلك"],
+      stopped:    ["b-offline","موقوف"],
+      disabled:   ["b-offline","معطل"],
+      no_cookies: ["b-error","بدون كوكيز"]
+    };
+    var m = map[a.status] || map.stopped;
+    return '<span class="badge '+m[0]+'"><span class="dot"></span>'+m[1]+'</span>';
+  }
+
+  function render(){
+    var q = $("searchInput").value.trim();
+    var body = $("accountsBody");
+    body.innerHTML = "";
+    var list = accounts.filter(function(a){ return !q || a.name.indexOf(q) !== -1; });
+    $("emptyRow").classList.toggle("hidden", list.length > 0);
+    list.forEach(function(a){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><span class="name"></span><div style="font-size:11px;color:var(--ink-faint)">#'+a.id+' • '+a.cookiesCount+' كوكي</div></td>' +
+        '<td>'+statusBadge(a)+'</td>' +
+        '<td>'+(a.messagesSeen||0)+'</td>' +
+        '<td style="font-size:12px;color:var(--ink-dim)">'+(a.lastEventAt ? new Date(a.lastEventAt).toLocaleString("ar") : "—")+'</td>' +
+        '<td><div class="acts">' +
+          (a.enabled
+            ? '<button class="btn sm" data-act="stop" data-id="'+a.id+'">إيقاف</button>'
+            : '<button class="btn sm gold" data-act="start" data-id="'+a.id+'">تشغيل</button>') +
+          '<button class="btn sm" data-act="reconnect" data-id="'+a.id+'">إعادة اتصال</button>' +
+          '<button class="btn sm" data-act="edit" data-id="'+a.id+'">تعديل</button>' +
+          '<button class="btn sm danger" data-act="del" data-id="'+a.id+'">حذف</button>' +
+        '</div></td>';
+      tr.querySelector(".name").textContent = a.name;
+      body.appendChild(tr);
+    });
+
+    $("stTotal").textContent = accounts.length;
+    $("stOnline").textContent = accounts.filter(function(a){ return a.status === "online"; }).length;
+    $("stStopped").textContent = accounts.filter(function(a){ return !a.enabled || a.status === "stopped" || a.status === "disabled"; }).length;
+    $("stMsgs").textContent = accounts.reduce(function(s,a){ return s + (a.messagesSeen||0); }, 0);
+  }
+
+  function load(){
+    return api("/admin/cookies/api/accounts").then(function(r){
+      if (r.status === 401) { showLogin(); return; }
+      accounts = (r.data && r.data.accounts) || [];
+      render();
+    }).catch(function(){ toast("تعذر جلب الحسابات", "err"); });
+  }
+
+  function showLogin(){
+    $("loginView").classList.remove("hidden");
+    $("dashView").classList.add("hidden");
+  }
+  function loadSettings(){
+    return api("/admin/cookies/api/settings").then(function(r){
+      if (r.status === 401) { showLogin(); return; }
+      var d = r.data || {};
+      $("setAdmins").value = (d.admins || []).join(", ");
+      $("setNickname").value = d.botNickname || "";
+    }).catch(function(){ /* settings optional */ });
+  }
+
+  $("settingsForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("setError").textContent = ""; $("setMsg").textContent = "";
+    var payload = {
+      admins: $("setAdmins").value,
+      botNickname: $("setNickname").value
+    };
+    api("/admin/cookies/api/settings", { method:"PUT", body: JSON.stringify(payload) })
+      .then(function(r){
+        if (r.status === 200){
+          $("setMsg").textContent = "تم حفظ الإعدادات";
+          toast("تم حفظ إعدادات البوت", "ok");
+          loadSettings();
+        } else {
+          var map = { invalid_admins:"معرّف الأدمن غير صالح", invalid_nickname:"الكنية لا يمكن أن تكون فارغة" };
+          $("setError").textContent = map[r.data && r.data.error] || "فشل الحفظ";
+        }
+      })
+      .catch(function(){ $("setError").textContent = "تعذر الاتصال بالخدمة"; });
+  });
+
+  function showDash(){
+    $("loginView").classList.add("hidden");
+    $("dashView").classList.remove("hidden");
+    load();
+    loadSettings();
+  }
+
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("loginError").textContent = "";
+    api("/admin/cookies/api/login", { method:"POST", body: JSON.stringify({ password: $("loginPassword").value }) })
+      .then(function(r){
+        if (r.status === 200) { $("loginPassword").value = ""; showDash(); }
+        else $("loginError").textContent = "كلمة المرور غير صحيحة";
+      })
+      .catch(function(){ $("loginError").textContent = "تعذر الاتصال بالخدمة"; });
+  });
+
+  $("logoutBtn").addEventListener("click", function(){
+    api("/admin/cookies/api/logout", { method:"POST" }).then(showLogin);
+  });
+  $("refreshBtn").addEventListener("click", load);
+  $("searchInput").addEventListener("input", render);
+
+  $("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("addError").textContent = ""; $("addMsg").textContent = "";
+    var payload = { name: $("addName").value, cookies: $("addCookies").value, start: true };
+    api("/admin/cookies/api/accounts", { method:"POST", body: JSON.stringify(payload) })
+      .then(function(r){
+        if (r.status === 200) {
+          $("addName").value = ""; $("addCookies").value = "";
+          $("addMsg").textContent = "تمت الإضافة والحساب قيد التشغيل";
+          toast("تمت إضافة الحساب بنجاح", "ok");
+          load();
+        } else {
+          var map = { invalid_name:"اسم غير صالح", invalid_state:"صيغة الكوكيز غير صحيحة", name_taken:"الاسم مستخدم مسبقاً" };
+          $("addError").textContent = map[r.data && r.data.error] || "فشلت الإضافة";
+        }
+      })
+      .catch(function(){ $("addError").textContent = "تعذر الاتصال بالخدمة"; });
+  });
+
+  var editId = null, delId = null;
+
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest && e.target.closest("[data-act]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    var act = btn.getAttribute("data-act");
+    var account = accounts.find(function(a){ return String(a.id) === String(id); });
+
+    if (act === "stop" || act === "start"){
+      api("/admin/cookies/api/accounts/" + id + "/toggle", {
+        method:"POST", body: JSON.stringify({ enabled: act === "start" })
+      }).then(function(r){
+        if (r.status === 200){ toast(act === "start" ? "تم تشغيل الحساب" : "تم إيقاف الحساب", "ok"); load(); }
+        else toast("تعذر تغيير حالة الحساب", "err");
+      }).catch(function(){ toast("تعذر الاتصال بالخدمة", "err"); });
+    }
+
+    if (act === "reconnect"){
+      btn.disabled = true;
+      api("/admin/cookies/api/accounts/" + id + "/reconnect", { method:"POST" })
+        .then(function(r){
+          btn.disabled = false;
+          if (r.status === 200){ toast("جاري إعادة اتصال الحساب", "ok"); load(); }
+          else toast("تعذرت إعادة الاتصال", "err");
+        })
+        .catch(function(){ btn.disabled = false; toast("تعذر الاتصال بالخدمة", "err"); });
+    }
+
+    if (act === "edit" && account){
+      editId = id;
+      $("editName").value = account.name;
+      $("editCookies").value = "";
+      $("editError").textContent = "";
+      $("editModal").classList.remove("hidden");
+    }
+
+    if (act === "del" && account){
+      delId = id;
+      $("delName").textContent = account.name;
+      $("delModal").classList.remove("hidden");
+    }
+  });
+
+  $("editCancel").addEventListener("click", function(){ $("editModal").classList.add("hidden"); });
+  $("editForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var payload = { name: $("editName").value };
+    var cookiesText = $("editCookies").value.trim();
+    if (cookiesText) payload.cookies = cookiesText;
+    api("/admin/cookies/api/accounts/" + editId, { method:"PUT", body: JSON.stringify(payload) })
+      .then(function(r){
+        if (r.status === 200){ $("editModal").classList.add("hidden"); toast("تم حفظ التعديلات", "ok"); load(); }
+        else $("editError").textContent = "فشل الحفظ — تحقق من الصيغة";
+      })
+      .catch(function(){ $("editError").textContent = "تعذر الاتصال بالخدمة"; });
+  });
+
+  $("delCancel").addEventListener("click", function(){ $("delModal").classList.add("hidden"); });
+  $("delConfirm").addEventListener("click", function(){
+    api("/admin/cookies/api/accounts/" + delId, { method:"DELETE" })
+      .then(function(r){
+        $("delModal").classList.add("hidden");
+        if (r.status === 200){ toast("تم حذف الحساب", "ok"); load(); }
+        else toast("تعذر الحذف", "err");
+      })
+      .catch(function(){ $("delModal").classList.add("hidden"); toast("تعذر الاتصال بالخدمة", "err"); });
+  });
+
+  api("/admin/cookies/api/me").then(function(r){
+    if (r.status === 200) showDash(); else showLogin();
+  }).catch(showLogin);
+
+  setInterval(function(){
+    if (!$("dashView").classList.contains("hidden")) load();
+  }, 15000);
+})();
+</script>
+</body>
+</html>
